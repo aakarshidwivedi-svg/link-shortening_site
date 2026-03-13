@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link Analytics Shortener - Advanced URL Management</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <span class="brand-icon">🔗</span>
+                <h1>LinkHub Analytics</h1>
+            </div>
+            <div class="navbar-middle">
+                <a href="#dashboard" class="nav-link">Dashboard</a>
+                <a href="#stats" class="nav-link">Stats</a>
+            </div>
+            <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+                <span class="theme-icon">🌙</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <header class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Shorten, <span class="highlight">Track</span>, Analyze</h1>
+            <p class="hero-subtitle">Powerful URL shortening with real-time analytics and click tracking</p>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- URL Shortener Section -->
+        <section class="shortener-section card-section">
+            <div class="section-header">
+                <h2>✨ Create Short Link</h2>
+                <p>Shortify any URL in seconds</p>
+            </div>
+            
+            <div class="input-wrapper">
+                <div class="input-group">
+                    <input 
+                        type="url" 
+                        id="urlInput" 
+                        class="url-input" 
+                        placeholder="https://example.com/very/long/url"
+                        autocomplete="off"
+                    >
+                    <button class="btn btn-primary" id="shortenBtn">
+                        <span class="btn-text">✂️ Shorten</span>
+                        <span class="btn-loader hidden">⏳</span>
+                    </button>
+                </div>
+
+                <!-- Advanced Options -->
+                <details class="advanced-options">
+                    <summary>⚙️ Advanced Options</summary>
+                    <div class="advanced-content">
+                        <div class="form-group">
+                            <label for="customId">Custom ID (optional):</label>
+                            <input 
+                                type="text" 
+                                id="customId" 
+                                class="input-field"
+                                placeholder="e.g., mylink (3-10 chars)"
+                                maxlength="10"
+                            >
+                            <small>Only alphanumeric characters allowed</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Category:</label>
+                            <select id="category" class="input-field">
+                                <option value="general">📋 General</option>
+                                <option value="social">👥 Social Media</option>
+                                <option value="marketing">📢 Marketing</option>
+                                <option value="business">💼 Business</option>
+                                <option value="personal">👤 Personal</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="clickLimit">Click Limit (optional):</label>
+                            <input 
+                                type="number" 
+                                id="clickLimit" 
+                                class="input-field"
+                                placeholder="e.g., 10 (leave empty for unlimited)"
+                                min="1"
+                                max="100000"
+                            >
+                            <small>Link will expire after reaching this click count</small>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- Error Message -->
+            <div id="errorMessage" class="error-message hidden"></div>
+
+            <!-- Result Card -->
+            <div id="resultCard" class="result-card hidden">
+                <div class="result-content">
+                    <div class="success-badge">✓ Link Created!</div>
+                    <div class="shortened-link-display">
+                        <code id="shortenedLink" class="short-link-code">—</code>
+                        <button class="btn btn-icon btn-copy" id="copyBtn" title="Copy to clipboard">
+                            📋
+                        </button>
+                    </div>
+                    <div class="result-actions">
+                        <button class="btn btn-secondary" id="qrBtn">
+                            📱 QR Code
+                        </button>
+                        <button class="btn btn-secondary" id="viewAnalyticsBtn">
+                            📊 Analytics
+                        </button>
+                        <button class="btn btn-secondary" id="newLinkBtn">
+                            ➕ New Link
+                        </button>
+                    </div>
+                </div>
+
+                <!-- QR Code Modal -->
+                <div id="qrModal" class="modal hidden">
+                    <div class="modal-content">
+                        <button class="modal-close" id="closeQrBtn">&times;</button>
+                        <h3>📱 QR Code</h3>
+                        <div id="qrCode" class="qr-code-container"></div>
+                        <p class="qr-hint">Scan this QR code to access your link</p>
+                        <button class="btn btn-primary" id="downloadQrBtn">⬇️ Download QR</button>
+                    </div>
+                </div>
+
+                <!-- Analytics Modal -->
+                <div id="analyticsModal" class="modal hidden">
+                    <div class="modal-content">
+                        <button class="modal-close" id="closeAnalyticsBtn">&times;</button>
+                        <h3>📊 Link Analytics</h3>
+                        <div id="analyticsContent"></div>
+                    </div>
+                </div>
+
+                <!-- Edit URL Modal -->
+                <div id="editModal" class="modal hidden">
+                    <div class="modal-content">
+                        <button class="modal-close" id="closeEditBtn">&times;</button>
+                        <h3>✏️ Edit Link</h3>
+                        <div class="edit-form">
+                            <div class="form-group">
+                                <label for="editShortId">Short ID:</label>
+                                <input type="text" id="editShortId" class="input-field" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="editOriginalUrl">Original URL:</label>
+                                <input type="url" id="editOriginalUrl" class="input-field" placeholder="https://example.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="editCategory">Category:</label>
+                                <select id="editCategory" class="input-field">
+                                    <option value="general">📋 General</option>
+                                    <option value="social">👥 Social Media</option>
+                                    <option value="marketing">📢 Marketing</option>
+                                    <option value="business">💼 Business</option>
+                                    <option value="personal">👤 Personal</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="editClickLimit">Click Limit:</label>
+                                <input type="number" id="editClickLimit" class="input-field" placeholder="Leave empty for unlimited" min="1">
+                            </div>
+                            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                                <button class="btn btn-primary" id="saveEditBtn">💾 Save Changes</button>
+                                <button class="btn btn-secondary" id="cancelEditBtn">Cancel</button>
+                            </div>
+                            <div id="editError" class="error-message hidden"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section class="dashboard-section card-section" id="dashboard">
+            <div class="section-header">
+                <h2>📊 Dashboard</h2>
+                <p>Manage and track your shortened links</p>
+            </div>
+
+            <!-- Dashboard Controls -->
+            <div class="dashboard-controls">
+                <div class="search-box">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        class="search-input" 
+                        placeholder="Search links..."
+                        autocomplete="off"
+                    >
+                    <span class="search-icon">🔍</span>
+                </div>
+                <div class="filter-group">
+                    <select id="categoryFilter" class="sort-select">
+                        <option value="all">All Categories</option>
+                        <option value="general">📋 General</option>
+                        <option value="social">👥 Social</option>
+                        <option value="marketing">📢 Marketing</option>
+                        <option value="business">💼 Business</option>
+                        <option value="personal">👤 Personal</option>
+                    </select>
+                    <select id="sortBy" class="sort-select">
+                        <option value="latest">Latest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="popular">Most Clicks</option>
+                        <option value="least">Least Clicks</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Dashboard Table (Desktop) -->
+            <div class="table-wrapper">
+                <table class="links-table" id="linksTable">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Category</th>
+                            <th>Short Link</th>
+                            <th>Original URL</th>
+                            <th>Clicks 📈</th>
+                            <th>Limit</th>
+                            <th>Created</th>
+                            <th>Last Accessed</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr class="empty-row">
+                            <td colspan="9" class="empty-state">
+                                <p>No links yet. Create your first short link above!</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Dashboard Cards (Mobile) -->
+            <div class="cards-grid" id="cardsGrid"></div>
+
+            <!-- No Results Message -->
+            <div id="noResults" class="no-results hidden">
+                <p>📭 No matched links found</p>
+            </div>
+        </section>
+
+        <!-- Statistics Section -->
+        <section class="stats-section card-section" id="stats">
+            <div class="section-header">
+                <h2>📈 Statistics</h2>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalLinks">0</div>
+                    <div class="stat-label">Total Links</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalClicks">0</div>
+                    <div class="stat-label">Total Clicks</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgClicks">0</div>
+                    <div class="stat-label">Avg Clicks</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="mostClickedId">—</div>
+                    <div class="stat-label">Most Popular</div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Links by Category</h3>
+                    <canvas id="categoryChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Top 5 Links</h3>
+                    <canvas id="topLinksChart"></canvas>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Copy Toast Notification -->
+    <div id="copyToast" class="toast hidden">
+        <span>✓ Copied to clipboard!</span>
+    </div>
+
+    <!-- Keyboard Shortcuts Help -->
+    <div id="keyboardHelp" class="keyboard-help hidden">
+        <h4>⌨️ Keyboard Shortcuts</h4>
+        <ul>
+            <li><kbd>Ctrl</kbd> + <kbd>L</kbd> - Focus URL input</li>
+            <li><kbd>Ctrl</kbd> + <kbd>K</kbd> - Toggle dark mode</li>
+            <li><kbd>Esc</kbd> - Close modals</li>
+            <li><kbd>?</kbd> - Show this help</li>
+        </ul>
+    </div>
+    <button class="help-button" id="helpBtn" title="Keyboard shortcuts">?</button>
+
+    <script src="script.js"></script>
+</body>
+</html>
